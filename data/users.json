@@ -1,1 +1,28 @@
-{}
+{
+  "smehta": {
+    "username": "smehta",
+    "email": "mehtasonit05@gmail.com",
+    "full_name": "Sonit Mehta",
+    "password_hash": "e0063d1d7a547b6f1c423b941c89d4a457fdeb95336f32eca38efaacc527b593",
+    "salt": "00fce3b6acd43bc2eb74aec6928940cf",
+    "password_scheme": "pbkdf2_sha256",
+    "created_at": "2026-08-25T21:43:49.864494",
+    "scans_count": 1,
+    "target_role": "Full Stack Web Developer",
+    "login_attempts": 0,
+    "lockout_until": 0
+  },
+  "werewolf": {
+    "username": "werewolf",
+    "email": "werewolf.5917@gmail.com",
+    "full_name": "Sonit Mehta",
+    "password_hash": "e42ad25cdcf9ab57484279b0a3cc0ef84b8f9378a5282c2f475d04da7e5ca17d",
+    "salt": "32499078fe58d234db1ba7838bd2f850",
+    "password_scheme": "pbkdf2_sha256",
+    "created_at": "2026-08-28T22:04:24.317593",
+    "scans_count": 0,
+    "target_role": "Full Stack Web Developer",
+    "login_attempts": 0,
+    "lockout_until": 0
+  }
+}

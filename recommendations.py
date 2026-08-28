@@ -152,12 +152,59 @@ class RecommendationEngine:
             })
             action_checklist.append(f"Incorporate target keywords ({kw_str}) in context.")
 
-        # Ethical guideline reminder (as required by PRD Section 17 & 5.2)
-        ethical_note = "🛡️ **Ethical Reminder**: Always represent your qualifications authentically. Never add skills, libraries, or experiences that you do not genuinely possess or cannot explain during a technical interview."
+        # 7. Detailed Error Diagnosis & Line-by-Line Rewrites
+        detected_errors: List[Dict[str, str]] = []
+        
+        # Check for missing metrics
+        if not has_metrics:
+            detected_errors.append({
+                "type": "error",
+                "tag": "Missing Quantifiable Impact",
+                "issue": "Your bullet points describe tasks rather than measurable business results.",
+                "fix": "Add numbers, percentages, time saved, or scale (e.g. 'Improved speed by 40%', 'Supported 10,000+ users').",
+                "example_bad": "Worked on backend APIs and fixed bugs.",
+                "example_good": "Architected 12+ RESTful microservices reducing API latency by 35% across 20,000 daily active users."
+            })
+
+        # Check for weak action verbs
+        if action_verb_count < 6:
+            detected_errors.append({
+                "type": "warning",
+                "tag": "Weak Action Verbs & Passive Phrasing",
+                "issue": f"Only {action_verb_count} strong action verbs detected. Sentences using 'Responsible for' or 'Helped with' reduce ATS score.",
+                "fix": "Start every project and experience bullet point with an assertive action verb (e.g. Spearheaded, Engineered, Optimized, Deployed).",
+                "example_bad": "Responsible for managing database and writing SQL queries.",
+                "example_good": "Optimized PostgreSQL relational database indexing, reducing slow query execution time by 60%."
+            })
+
+        # Check for missing critical links
+        if not contacts.get("email") or not contacts.get("phone"):
+            detected_errors.append({
+                "type": "error",
+                "tag": "Incomplete Contact Header",
+                "issue": "Missing clear email address or phone number in contact header.",
+                "fix": "Ensure your email, phone, location, and LinkedIn are prominently displayed at the very top of page 1.",
+                "example_bad": "John Doe (No phone or email)",
+                "example_good": "John Doe • john.doe@email.com • +1 (555) 019-2834 • San Francisco, CA • linkedin.com/in/johndoe"
+            })
+
+        if missing_skills:
+            detected_errors.append({
+                "type": "error",
+                "tag": f"Missing {len(missing_skills)} Required Skills from Job Description",
+                "issue": f"The employer's ATS is specifically scanning for: {', '.join(missing_skills[:5])}.",
+                "fix": "If you have used these tools, add them into your 'Technical Skills' section and mention them in relevant projects.",
+                "example_bad": "Skills: Programming, Web Tools",
+                "example_good": f"Technical Skills: {', '.join(matched_skills[:4] + missing_skills[:3])}"
+            })
+
+        # Ethical guideline reminder
+        ethical_note = "🛡️ **Ethical ATS Reminder**: Always represent your qualifications authentically. Only include skills and projects you can confidently explain and demonstrate during a technical interview."
 
         return {
             "suggestions": suggestions,
             "action_checklist": action_checklist,
+            "detected_errors": detected_errors,
             "ethical_note": ethical_note
         }
 

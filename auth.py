@@ -92,33 +92,33 @@ class AuthManager:
         password: str,
         full_name: str = "",
         target_role: str = ""
-    ) -> Tuple[bool, str]:
-        """Registers a new user with validation and hashed credentials."""
+    ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+        """Registers a new user with validation and returns authenticated profile for auto-login."""
         username = username.strip().lower()
         email = email.strip().lower()
         full_name = full_name.strip()
 
         if not username or len(username) < 3:
-            return False, "Username must be at least 3 characters long."
+            return False, "Username must be at least 3 characters long.", None
 
         if not email or "@" not in email or "." not in email:
-            return False, "Please enter a valid email address."
+            return False, "Please enter a valid email address.", None
 
-        if not password or len(password) < 8:
-            return False, "Password must be at least 8 characters long."
+        if not password or len(password) < 6:
+            return False, "Password must be at least 6 characters long.", None
 
         users = cls._load_users()
 
         if username in users:
-            return False, "Username already exists. Please choose a different username."
+            return False, "Username already exists. Please choose a different username.", None
 
         for user_data in users.values():
             if user_data.get("email") == email:
-                return False, "An account with this email already exists."
+                return False, "An account with this email already exists.", None
 
         pwd_hash, salt = cls._hash_password(password)
 
-        users[username] = {
+        user_record = {
             "username": username,
             "email": email,
             "full_name": full_name or username.capitalize(),
@@ -132,8 +132,123 @@ class AuthManager:
             "lockout_until": 0,
         }
 
+        users[username] = user_record
         cls._save_users(users)
-        return True, f"Account created successfully for {username}! You can now log in."
+
+        profile = {
+            "username": user_record["username"],
+            "email": user_record["email"],
+            "full_name": user_record["full_name"],
+            "created_at": user_record["created_at"],
+            "scans_count": 0,
+            "target_role": user_record["target_role"]
+        }
+        return True, f"Welcome {profile['full_name']}! Your account was created successfully.", profile
+
+    @classmethod
+    def request_password_reset(cls, username_or_email: str) -> Tuple[bool, str, Optional[str], Optional[str]]:
+        """Generates a 6-digit OTP code for password reset valid for 15 minutes.
+        
+        Returns: (success, message, otp_code, masked_email)
+        """
+        identifier = username_or_email.strip().lower()
+        if not identifier:
+            return False, "Please enter your username or registered email address.", None, None
+
+        users = cls._load_users()
+        user_record = None
+        user_key = None
+
+        if identifier in users:
+            user_record = users[identifier]
+            user_key = identifier
+        else:
+            for k, u in users.items():
+                if u.get("email") == identifier:
+                    user_record = u
+                    user_key = k
+                    break
+
+        if not user_record or not user_key:
+            return False, "No account found matching this username or email.", None, None
+
+        # Generate secure 6-digit OTP code
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
+        expiry = time.time() + (15 * 60) # 15 minutes
+
+        user_record["reset_code"] = otp_code
+        user_record["reset_expiry"] = expiry
+        users[user_key] = user_record
+        cls._save_users(users)
+
+        # Mask email for privacy
+        email = user_record.get("email", "")
+        if "@" in email:
+            name_part, domain_part = email.split("@", 1)
+            masked_name = name_part[0] + "***" + (name_part[-1] if len(name_part) > 1 else "")
+            masked_email = f"{masked_name}@{domain_part}"
+        else:
+            masked_email = email
+
+        return True, f"Verification code generated for {masked_email}", otp_code, masked_email
+
+    @classmethod
+    def reset_password_with_code(
+        cls,
+        username_or_email: str,
+        reset_code: str,
+        new_password: str
+    ) -> Tuple[bool, str]:
+        """Validates OTP code and resets the user's password."""
+        identifier = username_or_email.strip().lower()
+        code = reset_code.strip()
+
+        if not identifier:
+            return False, "Please provide your username or email."
+        if not code or len(code) != 6:
+            return False, "Please enter the valid 6-digit verification code."
+        if not new_password or len(new_password) < 6:
+            return False, "New password must be at least 6 characters long."
+
+        users = cls._load_users()
+        user_record = None
+        user_key = None
+
+        if identifier in users:
+            user_record = users[identifier]
+            user_key = identifier
+        else:
+            for k, u in users.items():
+                if u.get("email") == identifier:
+                    user_record = u
+                    user_key = k
+                    break
+
+        if not user_record or not user_key:
+            return False, "User account not found."
+
+        stored_code = user_record.get("reset_code")
+        stored_expiry = float(user_record.get("reset_expiry", 0) or 0)
+
+        if not stored_code or time.time() > stored_expiry:
+            return False, "Verification code has expired or is invalid. Please request a new code."
+
+        if code != stored_code:
+            return False, "Incorrect verification code. Please check and try again."
+
+        # Validated! Hash new password with fresh salt
+        pwd_hash, salt = cls._hash_password(new_password)
+        user_record["password_hash"] = pwd_hash
+        user_record["salt"] = salt
+        user_record["password_scheme"] = "pbkdf2_sha256"
+        user_record["reset_code"] = None
+        user_record["reset_expiry"] = 0
+        user_record["login_attempts"] = 0
+        user_record["lockout_until"] = 0
+
+        users[user_key] = user_record
+        cls._save_users(users)
+        return True, "Password has been reset successfully! You can now sign in with your new password."
 
     @classmethod
     def authenticate_user(
