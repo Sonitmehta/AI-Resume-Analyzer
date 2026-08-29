@@ -47,113 +47,186 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom Dark Glassmorphic & 3D CSS Theme
+# Custom Dark Glassmorphic & 3D CSS Theme (Compatible with all theme settings)
 CUSTOM_CSS = """
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
-    /* Global styling */
+    /* Global base styling */
     .stApp {
-        background-color: #0B0F19;
-        color: #E2E8F0;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #0B0F19 !important;
+        color: #E2E8F0 !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
     
-    /* Header gradient */
-    h1, h2, h3, h4 {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        color: #FFFFFF;
-        letter-spacing: -0.4px;
+    /* Enforce universal text color visibility */
+    .stApp, .stApp *, .stMarkdown, .stMarkdown p, .stMarkdown span, .stMarkdown li,
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] span, [data-testid="stMarkdownContainer"] li,
+    [data-testid="stSidebar"] *, .stText {
+        color: #E2E8F0 !important;
+    }
+
+    /* Headings */
+    h1, h2, h3, h4, h5, h6,
+    [data-testid="stMarkdownContainer"] h1, [data-testid="stMarkdownContainer"] h2,
+    [data-testid="stMarkdownContainer"] h3, [data-testid="stMarkdownContainer"] h4 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: #FFFFFF !important;
+        letter-spacing: -0.4px !important;
+    }
+
+    /* Form labels & descriptions */
+    label, [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] span {
+        color: #E2E8F0 !important;
+        font-weight: 600 !important;
+    }
+
+    /* Text inputs & textareas */
+    input, textarea, [data-baseweb="input"] input, [data-baseweb="textarea"] textarea {
+        color: #FFFFFF !important;
+        background-color: #111827 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    input::placeholder, textarea::placeholder {
+        color: #64748B !important;
+    }
+
+    /* Selectbox dropdowns */
+    [data-baseweb="select"] *, [data-baseweb="popover"] * {
+        color: #FFFFFF !important;
+    }
+    [data-baseweb="select"] > div {
+        background-color: #111827 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    [data-baseweb="menu"] {
+        background-color: #111827 !important;
+    }
+    [data-baseweb="menu"] li {
+        background-color: #111827 !important;
+        color: #E2E8F0 !important;
+    }
+    [data-baseweb="menu"] li:hover {
+        background-color: #1E293B !important;
+    }
+
+    /* Expanders */
+    [data-testid="stExpander"] {
+        background-color: rgba(17, 24, 39, 0.75) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 12px !important;
+    }
+    [data-testid="stExpander"] details summary span, [data-testid="stExpander"] details summary p {
+        color: #FFFFFF !important;
+    }
+
+    /* Alerts (info, success, warning, error) */
+    [data-testid="stAlert"], [data-testid="stAlert"] * {
+        color: #FFFFFF !important;
+    }
+
+    /* Tables & Dataframes */
+    table, [data-testid="stTable"], [data-testid="stDataFrame"] {
+        color: #E2E8F0 !important;
+    }
+    th, td {
+        color: #E2E8F0 !important;
+        background-color: #111827 !important;
+    }
+
+    /* Captions & small subtitles */
+    .stCaption, [data-testid="stCaptionContainer"] p, small {
+        color: #94A3B8 !important;
     }
 
     /* Glassmorphic 3D Card */
     .glass-card {
-        background: linear-gradient(135deg, rgba(17, 24, 39, 0.75) 0%, rgba(15, 23, 42, 0.60) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 16px;
-        padding: 22px;
-        backdrop-filter: blur(18px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 15px rgba(99, 102, 241, 0.04);
-        margin-bottom: 20px;
-        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.85) 0%, rgba(15, 23, 42, 0.70) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 16px !important;
+        padding: 22px !important;
+        backdrop-filter: blur(18px) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 15px rgba(99, 102, 241, 0.04) !important;
+        margin-bottom: 20px !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
     }
     .glass-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(99, 102, 241, 0.35);
-        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.12);
+        transform: translateY(-2px) !important;
+        border-color: rgba(99, 102, 241, 0.35) !important;
+        box-shadow: 0 15px 40px rgba(99, 102, 241, 0.12) !important;
     }
 
     /* Metric card */
     .metric-box {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 14px;
-        padding: 16px 18px;
-        text-align: center;
-        backdrop-filter: blur(10px);
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        background: rgba(15, 23, 42, 0.85) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 14px !important;
+        padding: 16px 18px !important;
+        text-align: center !important;
+        backdrop-filter: blur(10px) !important;
+        transition: transform 0.2s ease, border-color 0.2s ease !important;
     }
     .metric-box:hover {
-        transform: translateY(-1px);
-        border-color: rgba(255, 255, 255, 0.15);
+        transform: translateY(-1px) !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
     }
     .metric-value {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-        font-size: 28px;
-        font-weight: 800;
-        line-height: 1.1;
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 28px !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
     }
     .metric-label {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: #94A3B8;
-        margin-top: 5px;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        letter-spacing: 1px !important;
+        text-transform: uppercase !important;
+        color: #94A3B8 !important;
+        margin-top: 5px !important;
     }
 
     /* Badges */
     .skill-chip {
-        display: inline-block;
-        padding: 5px 13px;
-        margin: 3px 4px;
-        border-radius: 9999px;
-        font-size: 12px;
-        font-weight: 600;
-        font-family: 'Inter', sans-serif;
+        display: inline-block !important;
+        padding: 5px 13px !important;
+        margin: 3px 4px !important;
+        border-radius: 9999px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        font-family: 'Inter', sans-serif !important;
     }
     .skill-chip-matched {
-        background: rgba(16, 185, 129, 0.12);
-        color: #10B981;
-        border: 1px solid rgba(16, 185, 129, 0.35);
-        box-shadow: 0 0 10px rgba(16, 185, 129, 0.12);
+        background: rgba(16, 185, 129, 0.12) !important;
+        color: #10B981 !important;
+        border: 1px solid rgba(16, 185, 129, 0.35) !important;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.12) !important;
     }
     .skill-chip-missing {
-        background: rgba(239, 68, 68, 0.12);
-        color: #EF4444;
-        border: 1px solid rgba(239, 68, 68, 0.35);
-        box-shadow: 0 0 10px rgba(239, 68, 68, 0.12);
+        background: rgba(239, 68, 68, 0.12) !important;
+        color: #EF4444 !important;
+        border: 1px solid rgba(239, 68, 68, 0.35) !important;
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.12) !important;
     }
     .skill-chip-bonus {
-        background: rgba(56, 189, 248, 0.12);
-        color: #38BDF8;
-        border: 1px solid rgba(56, 189, 248, 0.35);
+        background: rgba(56, 189, 248, 0.12) !important;
+        color: #38BDF8 !important;
+        border: 1px solid rgba(56, 189, 248, 0.35) !important;
     }
 
     /* Streamlit tabs customization */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: rgba(17, 24, 39, 0.65);
-        padding: 8px 12px;
-        border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        gap: 8px !important;
+        background-color: rgba(17, 24, 39, 0.65) !important;
+        padding: 8px 12px !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     .stTabs [data-baseweb="tab"] {
-        border-radius: 10px;
-        padding: 8px 18px;
-        font-weight: 600;
-        color: #94A3B8;
-        border: none;
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 600 !important;
+        color: #94A3B8 !important;
+        border: none !important;
     }
     .stTabs [aria-selected="true"] {
         background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(59, 130, 246, 0.25) 100%) !important;
@@ -163,25 +236,25 @@ CUSTOM_CSS = """
 
     /* Buttons */
     .stButton>button {
-        background: linear-gradient(135deg, #6366F1 0%, #4F46E5 50%, #3B82F6 100%);
-        color: #FFFFFF;
-        font-weight: 600;
-        font-size: 14.5px;
-        border-radius: 12px;
-        border: none;
-        padding: 10px 24px;
-        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
-        transition: all 0.25s ease;
+        background: linear-gradient(135deg, #6366F1 0%, #4F46E5 50%, #3B82F6 100%) !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border-radius: 12px !important;
+        border: none !important;
+        padding: 10px 24px !important;
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35) !important;
+        transition: all 0.25s ease !important;
     }
     .stButton>button:hover {
-        box-shadow: 0 6px 28px rgba(99, 102, 241, 0.55);
-        transform: translateY(-1px);
-        color: #FFFFFF;
+        box-shadow: 0 6px 28px rgba(99, 102, 241, 0.55) !important;
+        transform: translateY(-1px) !important;
+        color: #FFFFFF !important;
     }
 
     /* Progress bar */
     .stProgress > div > div > div > div {
-        background-image: linear-gradient(to right, #6366F1, #38BDF8, #10B981);
+        background-image: linear-gradient(to right, #6366F1, #38BDF8, #10B981) !important;
     }
 </style>
 """
